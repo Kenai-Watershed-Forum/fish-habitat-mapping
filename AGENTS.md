@@ -1,6 +1,6 @@
 # Kenai-EoA Agent Context
 
-Last updated: 2026-10-30 (drafted arcgis_data_intake.qmd with dated snapshot, exclusion CSV and map; open work recorded below)
+Last updated: 2026-11-13 (intake chapter rendered and filtered gpkg exists; git sync checked; .gitattributes added; next-session plans from the 11/12 user note recorded below)
 
 Agent context file: `other/agent_context/agent_context.qmd` (plain text notes from the user; check for task context before starting new work).
 
@@ -406,6 +406,18 @@ Not yet done. The KWF 2025 block (`kwf-process` chunk) still reads `data/input/f
 ### Pending: netmap_prep.qmd exclusions
 
 Not done. `data/input/netmap/netmap_stream_widths_snapping_20260925.csv` has its own `OBJECTID` (1-161) and `GlobalID` values that do NOT match the live service (about 20% of widths agree on OBJECTID join; no GlobalID overlap). The service `OBJECTID` exclusion list therefore cannot be applied to the snapping CSV. Options: (a) separate exclusion list keyed to the CSV's own OBJECTIDs, or (b) rebuild the snapping layer from the service snapshot in ArcGIS Pro so IDs match (preferred by the agent).
+
+### Status update (2026-11-13)
+
+- The intake chapter has now been rendered: `data/input/arcgis_online/kwf_stream_surveys_20261030_filtered.gpkg` exists on disk (untracked in Git as of this date). `excluded_points.csv` is still header-only.
+- Still not done: the `existing_fish_obs.qmd` switch to the filtered snapshot (user go-ahead given in principle, specific proposals above not explicitly confirmed, "Semelparous Oncorhynchus sp." mapping undecided), and the `netmap_prep.qmd` exclusion approach (user chose Option A, but it does not work; options (a) separate list keyed to the CSV's OBJECTIDs or (b) rebuild the snapping layer from the snapshot are awaiting a user decision). Also still to do: write an undated `kwf_stream_surveys_filtered.gpkg` from the intake chapter.
+- `netmap_prep.qmd` has uncommitted user edits: a new subsection heading "Reconciling Field Survey Observations of Stream Width" and a stray incomplete chunk at the end (`xfun::` with nothing after it) that will error on render; the user presumably intends an `embed_file()` call.
+- User's 11/12/2026 note (next session): plot observed vs predicted channel width, segregated by HUC, DEM type and elevation, looking for trends; also plot channel width against basin area and decide how to segregate. No predicted-width data are in the repo yet, so ask where they come from (likely Terrainworks NetMap output) before starting.
+
+### Git and line endings (2026-10-30)
+
+- A pull/push sync (ort merge `cfaa9fd`) was audited and found clean: no conflicts, and all local intake work intact. The remote side only deleted `data/input/fish_obs/kbnerr/Walker et al. 2009 ... .pdf` (not referenced by any chapter) and converted `fish-habitat-mapping.Rproj` from CRLF to LF.
+- Added `.gitattributes` (`* text=auto`, `*.Rproj text eol=lf`, and `binary` for gpkg, xlsx, xls, docx, pdf, png) to stop CRLF/LF churn between machines. `git add --renormalize .` changed nothing else. Committed in `ca1b606`.
 
 ### Note on editing this repo
 

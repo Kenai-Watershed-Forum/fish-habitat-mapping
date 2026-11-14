@@ -30,7 +30,9 @@ library(readxl)
 
 ## Stream Width Survey Data
 
-Field stream width measurements were collected using an ArcGIS Field Maps mobile form and exported from an ArcGIS Online layer connected to KWF's ArcGIS Pro project map. The raw field export contains GNSS location fields that are only populated when a point is captured live using the device's GPS; points that were manually repositioned on the map do not carry those values, leaving some records without coordinates.
+### Reconciling Field Survey Observations of Stream Width
+
+Field stream width measurements were collected in-situ using an ArcGIS Field Maps mobile form and exported from an ArcGIS Online layer connected to KWF's ArcGIS Pro project map. The raw field export contains GNSS location fields that are only populated when a point is captured live using the device's GPS; points that were manually repositioned on the map do not carry those values, leaving some records without coordinates.
 
 To resolve this, a snapping layer was built in ArcGIS Pro desktop. Each survey point was snapped to the most recent NetMap stream line received from Terrainworks (delivered 7/27/2026), or to a manually drawn channel alignment QC line where a channel was present but not yet represented in the NetMap line work. Coordinates were then calculated for every snapped point and stored in the `latitude1`/`longitude1` fields. This snapping layer includes only the points where a channel width was estimated in the field, and is the file read in below. The steps that follow retain the columns needed for Terrainworks and prepare stream width data for delivery.
 
@@ -128,3 +130,8 @@ netmap_prepared
 write_csv(netmap_prepared, "data/output/netmap/netmap_stream_widths_prepared_20260925.csv")
 
 ```
+
+```{r}
+#xfun::
+```
+

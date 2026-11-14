@@ -94,3 +94,9 @@ For the "new fish observations," i want to look in to developing a direct data i
 10/30/2026
 
 I want to begin drafting the "arcgis data intake" chapter. i want to be able to read in a dataframe directly from arcgis online, whose data i will use throughout the remainder of the book project. these data are hosted at <https://services1.arcgis.com/UpUjUG6iQJEj7zaf/arcgis/rest/services/2025_KWF_Stream_Surveys/FeatureServer>
+
+11/12/2026
+
+Next session: i want to create a series of plots of observed vs predicted channel width. segregate by huc, by DEM type, by elevation .... look for trends
+
+Also plot how channel width varies by basin area; decide how to segregate.
