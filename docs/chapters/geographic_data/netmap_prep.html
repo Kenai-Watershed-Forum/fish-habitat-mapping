@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Kenai Watershed Forum">
-<meta name="dcterms.date" content="2026-11-13">
+<meta name="dcterms.date" content="2026-12-07">
 
 <title>6&nbsp; NetMap Preparation – fish-habitat-mapping</title>
 <style>
@@ -253,11 +253,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">Contents</h2>
    
   <ul>
-  <li><a href="#stream-width-survey-data" id="toc-stream-width-survey-data" class="nav-link active" data-scroll-target="#stream-width-survey-data"><span class="header-section-number">6.1</span> Stream Width Survey Data</a>
+  <li><a href="#channel-alignment-qc" id="toc-channel-alignment-qc" class="nav-link active" data-scroll-target="#channel-alignment-qc"><span class="header-section-number">6.1</span> Channel Alignment QC</a></li>
+  <li><a href="#reconciling-stream-width-data" id="toc-reconciling-stream-width-data" class="nav-link" data-scroll-target="#reconciling-stream-width-data"><span class="header-section-number">6.2</span> Reconciling Stream Width Data</a>
   <ul class="collapse">
-  <li><a href="#reconciling-field-survey-observations-of-stream-width" id="toc-reconciling-field-survey-observations-of-stream-width" class="nav-link" data-scroll-target="#reconciling-field-survey-observations-of-stream-width"><span class="header-section-number">6.1.1</span> Reconciling Field Survey Observations of Stream Width</a></li>
-  <li><a href="#read-raw-data" id="toc-read-raw-data" class="nav-link" data-scroll-target="#read-raw-data"><span class="header-section-number">6.1.2</span> Read raw data</a></li>
-  <li><a href="#select-and-prepare-columns" id="toc-select-and-prepare-columns" class="nav-link" data-scroll-target="#select-and-prepare-columns"><span class="header-section-number">6.1.3</span> Select and prepare columns</a></li>
+  <li><a href="#preparing-stream-width-site-observations" id="toc-preparing-stream-width-site-observations" class="nav-link" data-scroll-target="#preparing-stream-width-site-observations"><span class="header-section-number">6.2.1</span> Preparing stream width site observations</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -289,7 +288,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">November 13, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -301,193 +300,150 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<section id="stream-width-survey-data" class="level2" data-number="6.1">
-<h2 data-number="6.1" class="anchored" data-anchor-id="stream-width-survey-data"><span class="header-section-number">6.1</span> Stream Width Survey Data</h2>
-<section id="reconciling-field-survey-observations-of-stream-width" class="level3" data-number="6.1.1">
-<h3 data-number="6.1.1" class="anchored" data-anchor-id="reconciling-field-survey-observations-of-stream-width"><span class="header-section-number">6.1.1</span> Reconciling Field Survey Observations of Stream Width</h3>
-<p>Field stream width measurements were collected in-situ using an ArcGIS Field Maps mobile form and exported from an ArcGIS Online layer connected to KWF’s ArcGIS Pro project map. The raw field export contains GNSS location fields that are only populated when a point is captured live using the device’s GPS; points that were manually repositioned on the map do not carry those values, leaving some records without coordinates.</p>
-<p>To resolve this, a snapping layer was built in ArcGIS Pro desktop. Each survey point was snapped to the most recent NetMap stream line received from Terrainworks (delivered 7/27/2026), or to a manually drawn channel alignment QC line where a channel was present but not yet represented in the NetMap line work. Coordinates were then calculated for every snapped point and stored in the <code>latitude1</code>/<code>longitude1</code> fields. This snapping layer includes only the points where a channel width was estimated in the field, and is the file read in below. The steps that follow retain the columns needed for Terrainworks and prepare stream width data for delivery.</p>
+<section id="channel-alignment-qc" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="channel-alignment-qc"><span class="header-section-number">6.1</span> Channel Alignment QC</h2>
+<p>Describe process of manually reviewing draft netmap output in ArcGIS Pro and providing feedback to terrainworks (or just refer to project manual)</p>
 </section>
-<section id="read-raw-data" class="level3" data-number="6.1.2">
-<h3 data-number="6.1.2" class="anchored" data-anchor-id="read-raw-data"><span class="header-section-number">6.1.2</span> Read raw data</h3>
+<section id="reconciling-stream-width-data" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="reconciling-stream-width-data"><span class="header-section-number">6.2</span> Reconciling Stream Width Data</h2>
+<p>NetMap contains an attribute of predicted stream width for each channel segment, which are a value that can be useful in later work predicting and assessing aquatic habitat quantity and quality. In order to ensure that predicted stream width values are realistic, we assessed them against field observations.</p>
+<p>Field stream width measurements were collected in-situ at XXX locations using an ArcGIS Field Maps mobile form and exported from an ArcGIS Online layer. We found that draft NetMap outputs consistently overestimated stream widths by 2-3x. To address this discrepancy, we examined relationships between predicted and observed stream width values in search of correction factors that will support realistic stream width estimates.</p>
+<section id="preparing-stream-width-site-observations" class="level3" data-number="6.2.1">
+<h3 data-number="6.2.1" class="anchored" data-anchor-id="preparing-stream-width-site-observations"><span class="header-section-number">6.2.1</span> Preparing stream width site observations</h3>
+<p>The raw field export from ArcGIS Online contains GNSS location fields that are only populated when a point is captured live using the device’s GPS; points that were manually repositioned on the map do not carry those values, leaving some records without coordinates.</p>
+<p>To resolve this, a snapping layer was built in ArcGIS Pro desktop. Each survey point was snapped to the most recent NetMap stream line received from Terrainworks (delivered 7/27/2026), or to a manually drawn channel alignment QC line where a channel was present but not yet represented in the NetMap line work. Coordinates were then calculated for every snapped point and stored in the <code>latitude1</code>/<code>longitude1</code> fields. This snapping layer includes only the points where a channel width was estimated in the field, and is the file read in below. The steps that follow retain the columns needed for Terrainworks and prepare stream width data for delivery.</p>
+<section id="read-raw-data" class="level4" data-number="6.2.1.1">
+<h4 data-number="6.2.1.1" class="anchored" data-anchor-id="read-raw-data"><span class="header-section-number">6.2.1.1</span> Read raw data</h4>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>netmap_raw <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/input/netmap/netmap_stream_widths_snapping_20260925.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>The file contains 151 rows and 110 columns. Available column names are listed below for reference.</p>
+<p>The file contains 151 rows and 110 columns.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(netmap_raw)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># colnames(netmap_raw)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div class="cell-output cell-output-stdout">
-<pre><code>  [1] "OBJECTID"                        "esrignss_speed"                 
-  [3] "esrignss_direction"              "esrisnsr_azimuth"               
-  [5] "esrignss_positionsourcetype"     "esrignss_receiver"              
-  [7] "esrignss_h_rms"                  "esrignss_v_rms"                 
-  [9] "esrignss_latitude"               "esrignss_longitude"             
- [11] "esrignss_altitude"               "esrignss_pdop"                  
- [13] "esrignss_hdop"                   "esrignss_vdop"                  
- [15] "esrignss_fixtype"                "esrignss_correctionage"         
- [17] "esrignss_stationid"              "esrignss_numsats"               
- [19] "esrignss_fixdatetime"            "esrignss_avg_h_rms"             
- [21] "esrignss_avg_v_rms"              "esrignss_avg_positions"         
- [23] "esrignss_h_stddev"               "GlobalID"                       
- [25] "Survey_Time_and_Date"            "Observer4"                      
- [27] "Observer3"                       "Observer2"                      
- [29] "Observer1"                       "Longitude"                      
- [31] "Latitude"                        "Other_water_quality_notes"      
- [33] "pH"                              "Specific_Conductivity_Unit"     
- [35] "Specific_Conductivity"           "Dissolved_Oxygen_Unit"          
- [37] "Dissolved_Oxygen"                "Water_Temperature"              
- [39] "Water_Temperature_Unit"          "Instrument_Used"                
- [41] "Stream_Width"                    "Fish_Habitat_Features_1"        
- [43] "Sub_Dominant_Substrate"          "Dominant_Substrate"             
- [45] "Stream_Width_Unit"               "Fish_Habitat_Features_2"        
- [47] "Gradient_Unit"                   "Gradient"                       
- [49] "FRPA_Barrier"                    "On_Main_Channel"                
- [51] "Channel_Type"                    "Survey_end_reason"              
- [53] "Fish_Survey_Performed"           "Stream_physical_characteristics"
- [55] "Fish_capture_data_notes"         "Minnow_trap_effort_notes"       
- [57] "Eletrofishing_effort_notes"      "Trap_position"                  
- [59] "Trap_quantity"                   "Trap_deployment_time"           
- [61] "Fish_present"                    "End_of_survey"                  
- [63] "Trap_check_time"                 "Fish_Count_1"                   
- [65] "Fish_Life_Stage_1"               "Fish_Species_1"                 
- [67] "Electrofishing_End_Time"         "Electrofishing_Start_Time"      
- [69] "Fish_Life_Stage_2"               "Fish_Species_2"                 
- [71] "Fish_Capture_1_Notes"            "Additional_Fish_Capture_Data"   
- [73] "Fish_Capture_2_Notes"            "Fish_Count_2"                   
- [75] "Fish_Species_4"                  "Fish_Capture_3_Notes"           
- [77] "Fish_Count_3"                    "Fish_Life_Stage_3"              
- [79] "Fish_Species_3"                  "Fish_Capture_6_Notes"           
- [81] "Fish_Count_6"                    "Fish_Life_Stage_6"              
- [83] "Fish_Species_6"                  "Fish_Capture_5_Notes"           
- [85] "Fish_Count_5"                    "Fish_Life_Stage_5"              
- [87] "Fish_Species_5"                  "Fish_Capture_4_Notes"           
- [89] "Fish_Count_4"                    "Fish_Life_Stage_4"              
- [91] "GPS_Accuracy"                    "Turbidity_Observation_Time"     
- [93] "Turbidity_Sample_Collection_Tim" "Turbidity"                      
- [95] "Stream_Width_3"                  "Stream_Width_2"                 
- [97] "Gradient_Facing_Downstream"      "Distance_Unit"                  
- [99] "Downstream_Gradient_Distance"    "Upstream_Gradient_Distance"     
-[101] "Stream_Origin_Point"             "esritask_type"                  
-[103] "esritask_assignee"               "esritask_status"                
-[105] "esritask_priority"               "esritask_duedate"               
-[107] "esritask_description"            "esritask_notes"                 
-[109] "longitude1"                      "latitude1"                      </code></pre>
-</div>
 </div>
 </section>
-<section id="select-and-prepare-columns" class="level3" data-number="6.1.3">
-<h3 data-number="6.1.3" class="anchored" data-anchor-id="select-and-prepare-columns"><span class="header-section-number">6.1.3</span> Select and prepare columns</h3>
-<p>Select the required columns and calculate average stream width across multiple measurements, converting all widths to meters.</p>
+<section id="select-and-prepare-columns" class="level4" data-number="6.2.1.2">
+<h4 data-number="6.2.1.2" class="anchored" data-anchor-id="select-and-prepare-columns"><span class="header-section-number">6.2.1.2</span> Select and prepare columns</h4>
+<p>Select the required columns and calculate average stream width across multiple measurements per site, converting all widths to meters.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Helper function to parse range strings and convert to meters</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>parse_width_range <span class="ot">&lt;-</span> <span class="cf">function</span>(range_str, unit) {</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">is.na</span>(range_str) <span class="sc">||</span> <span class="fu">is.na</span>(unit)) {</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="cn">NA_real_</span>)</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Parse range string (e.g., "0-1" -&gt; midpoint 0.5)</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  parts <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">strsplit</span>(range_str, <span class="st">"-"</span>)[[<span class="dv">1</span>]])</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">length</span>(parts) <span class="sc">!=</span> <span class="dv">2</span> <span class="sc">||</span> <span class="fu">any</span>(<span class="fu">is.na</span>(parts))) {</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="cn">NA_real_</span>)</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  midpoint <span class="ot">&lt;-</span> parts[<span class="dv">1</span>] <span class="sc">+</span> (parts[<span class="dv">2</span>] <span class="sc">-</span> parts[<span class="dv">1</span>]) <span class="sc">/</span> <span class="dv">2</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Convert feet to meters if needed</span></span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">tolower</span>(unit) <span class="sc">==</span> <span class="st">"ft"</span>) {</span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    midpoint <span class="ot">&lt;-</span> midpoint <span class="sc">*</span> <span class="fl">0.3048</span></span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(midpoint)</span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Prepare dataset: select columns and calculate average stream width</span></span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>netmap_prepared <span class="ot">&lt;-</span> netmap_raw <span class="sc">|&gt;</span></span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
-<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    OBJECTID,</span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    Survey_Time_and_Date,</span>
-<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    latitude1,</span>
-<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    longitude1,</span>
-<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>    Stream_Width,</span>
-<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>    Stream_Width_2,</span>
-<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>    Stream_Width_3,</span>
-<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>    Stream_Width_Unit,</span>
-<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>    Dominant_Substrate,</span>
-<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>    Sub_Dominant_Substrate</span>
-<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(</span>
-<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>    <span class="at">latitude =</span> latitude1,</span>
-<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">longitude =</span> longitude1,</span>
-<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">survey_datetime =</span> Survey_Time_and_Date,</span>
-<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">width_unit =</span> Stream_Width_Unit</span>
-<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowwise</span>() <span class="sc">|&gt;</span></span>
-<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Parse each width measurement to meters</span></span>
-<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>    <span class="at">width_1_m =</span> <span class="fu">parse_width_range</span>(Stream_Width, width_unit),</span>
-<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>    <span class="at">width_2_m =</span> <span class="fu">parse_width_range</span>(Stream_Width_2, width_unit),</span>
-<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>    <span class="at">width_3_m =</span> <span class="fu">parse_width_range</span>(Stream_Width_3, width_unit),</span>
-<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Calculate average across all three measurements</span></span>
-<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>    <span class="at">stream_width_m =</span> <span class="fu">mean</span>(<span class="fu">c</span>(width_1_m, width_2_m, width_3_m), <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Handle rows with all NAs (mean of no values returns NaN)</span></span>
-<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>    <span class="at">stream_width_m =</span> <span class="fu">if_else</span>(<span class="fu">is.nan</span>(stream_width_m), <span class="cn">NA_real_</span>, stream_width_m),</span>
-<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>    <span class="co"># latitude1/longitude1 were calculated in ArcGIS Pro using the layer's</span></span>
-<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a>    <span class="co"># geographic coordinate system (WGS 1984), not its projected display</span></span>
-<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a>    <span class="co"># coordinate system (WGS 1984 Web Mercator, EPSG:3857)</span></span>
-<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>    <span class="at">crs =</span> <span class="st">"EPSG:4326 (WGS 1984), decimal degrees"</span></span>
-<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
-<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
-<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a>    OBJECTID,</span>
-<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>    survey_datetime,</span>
-<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a>    latitude,</span>
-<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a>    longitude,</span>
-<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a>    crs,</span>
-<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a>    stream_width_m,</span>
-<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a>    Dominant_Substrate,</span>
-<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a>    Sub_Dominant_Substrate</span>
-<span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb4-69"><a href="#cb4-69" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-70"><a href="#cb4-70" aria-hidden="true" tabindex="-1"></a>netmap_prepared</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Helper function to parse range strings and convert to meters</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>parse_width_range <span class="ot">&lt;-</span> <span class="cf">function</span>(range_str, unit) {</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">is.na</span>(range_str) <span class="sc">||</span> <span class="fu">is.na</span>(unit)) {</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="cn">NA_real_</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Parse range string (e.g., "0-1" -&gt; midpoint 0.5)</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  parts <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">strsplit</span>(range_str, <span class="st">"-"</span>)[[<span class="dv">1</span>]])</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">length</span>(parts) <span class="sc">!=</span> <span class="dv">2</span> <span class="sc">||</span> <span class="fu">any</span>(<span class="fu">is.na</span>(parts))) {</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="cn">NA_real_</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  midpoint <span class="ot">&lt;-</span> parts[<span class="dv">1</span>] <span class="sc">+</span> (parts[<span class="dv">2</span>] <span class="sc">-</span> parts[<span class="dv">1</span>]) <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Convert feet to meters if needed</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">tolower</span>(unit) <span class="sc">==</span> <span class="st">"ft"</span>) {</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    midpoint <span class="ot">&lt;-</span> midpoint <span class="sc">*</span> <span class="fl">0.3048</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(midpoint)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Prepare dataset: select columns and calculate average stream width</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>netmap_prepared <span class="ot">&lt;-</span> netmap_raw <span class="sc">|&gt;</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    OBJECTID,</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    Survey_Time_and_Date,</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    latitude1,</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    longitude1,</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    Stream_Width,</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    Stream_Width_2,</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    Stream_Width_3,</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    Stream_Width_Unit,</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>    Dominant_Substrate,</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    Sub_Dominant_Substrate</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>    <span class="at">latitude =</span> latitude1,</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">longitude =</span> longitude1,</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">survey_datetime =</span> Survey_Time_and_Date,</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">width_unit =</span> Stream_Width_Unit</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowwise</span>() <span class="sc">|&gt;</span></span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Parse each width measurement to meters</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>    <span class="at">width_1_m =</span> <span class="fu">parse_width_range</span>(Stream_Width, width_unit),</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>    <span class="at">width_2_m =</span> <span class="fu">parse_width_range</span>(Stream_Width_2, width_unit),</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>    <span class="at">width_3_m =</span> <span class="fu">parse_width_range</span>(Stream_Width_3, width_unit),</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Calculate average across all three measurements</span></span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>    <span class="at">stream_width_obs_m =</span> <span class="fu">mean</span>(<span class="fu">c</span>(width_1_m, width_2_m, width_3_m), <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Handle rows with all NAs (mean of no values returns NaN)</span></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>    <span class="at">stream_width_obs_m =</span> <span class="fu">if_else</span>(<span class="fu">is.nan</span>(stream_width_obs_m), <span class="cn">NA_real_</span>, stream_width_obs_m),</span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>    <span class="co"># latitude1/longitude1 were calculated in ArcGIS Pro using the layer's</span></span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a>    <span class="co"># geographic coordinate system (WGS 1984), not its projected display</span></span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a>    <span class="co"># coordinate system (WGS 1984 Web Mercator, EPSG:3857)</span></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a>    <span class="at">crs =</span> <span class="st">"EPSG:4326 (WGS 1984), decimal degrees"</span></span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a>    OBJECTID,</span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a>    survey_datetime,</span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a>    latitude,</span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a>    longitude,</span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a>    crs,</span>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a>    stream_width_obs_m,</span>
+<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a>    Dominant_Substrate,</span>
+<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a>    Sub_Dominant_Substrate</span>
+<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a>netmap_prepared</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 151 × 8
-   OBJECTID survey_datetime     latitude longitude crs            stream_width_m
+   OBJECTID survey_datetime     latitude longitude crs        stream_width_obs_m
       &lt;int&gt; &lt;chr&gt;                  &lt;dbl&gt;     &lt;dbl&gt; &lt;chr&gt;                   &lt;dbl&gt;
- 1        1 2025-07-20 20:45:40     60.5     -151. EPSG:4326 (WG…          0.152
- 2        2 2025-07-20 20:45:40     60.5     -151. EPSG:4326 (WG…          0.152
- 3        3 2025-07-20 21:32:27     60.5     -151. EPSG:4326 (WG…          0.457
- 4        4 2025-07-20 21:34:55     60.5     -151. EPSG:4326 (WG…          0.914
- 5        5 2025-07-28 21:55:30     60.6     -151. EPSG:4326 (WG…          0.152
- 6        6 2025-07-28 22:29:19     60.6     -151. EPSG:4326 (WG…          0.457
- 7        7 2025-07-28 22:29:19     60.6     -151. EPSG:4326 (WG…          0.457
- 8        8 2025-07-29 22:13:55     60.6     -151. EPSG:4326 (WG…          0.152
- 9        9 2025-07-30 21:53:23     60.8     -149. EPSG:4326 (WG…          2    
-10       10 2025-07-30 19:10:45     60.8     -149. EPSG:4326 (WG…          1.52 
+ 1        1 2025-07-20 20:45:40     60.5     -151. EPSG:4326…              0.152
+ 2        2 2025-07-20 20:45:40     60.5     -151. EPSG:4326…              0.152
+ 3        3 2025-07-20 21:32:27     60.5     -151. EPSG:4326…              0.457
+ 4        4 2025-07-20 21:34:55     60.5     -151. EPSG:4326…              0.914
+ 5        5 2025-07-28 21:55:30     60.6     -151. EPSG:4326…              0.152
+ 6        6 2025-07-28 22:29:19     60.6     -151. EPSG:4326…              0.457
+ 7        7 2025-07-28 22:29:19     60.6     -151. EPSG:4326…              0.457
+ 8        8 2025-07-29 22:13:55     60.6     -151. EPSG:4326…              0.152
+ 9        9 2025-07-30 21:53:23     60.8     -149. EPSG:4326…              2    
+10       10 2025-07-30 19:10:45     60.8     -149. EPSG:4326…              1.52 
 # ℹ 141 more rows
 # ℹ 2 more variables: Dominant_Substrate &lt;chr&gt;, Sub_Dominant_Substrate &lt;chr&gt;</code></pre>
 </div>
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(netmap_prepared, <span class="st">"data/output/netmap/netmap_stream_widths_prepared_20260925.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(netmap_prepared, <span class="st">"data/output/netmap/netmap_stream_widths_prepared_20260925.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">#xfun::</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">#xfun::</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
+</section>
+<section id="netmap-stream-widths" class="level4" data-number="6.2.1.3">
+<h4 data-number="6.2.1.3" class="anchored" data-anchor-id="netmap-stream-widths"><span class="header-section-number">6.2.1.3</span> NetMap Stream Widths</h4>
+</section>
+<section id="pairing-in-situ-and-predicted-stream-width-data" class="level4" data-number="6.2.1.4">
+<h4 data-number="6.2.1.4" class="anchored" data-anchor-id="pairing-in-situ-and-predicted-stream-width-data"><span class="header-section-number">6.2.1.4</span> Pairing In-situ and predicted stream width data</h4>
+<p>We generated point layer in ArcGIS Pro consisteing only of locations with insitu stream width observations.</p>
+<p>We eliminated point locations greater than XXX m, as these were generally not locations where NetMap predicted a channel.</p>
 
 
+</section>
 </section>
 </section>
 

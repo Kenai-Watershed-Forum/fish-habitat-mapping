@@ -100,3 +100,7 @@ I want to begin drafting the "arcgis data intake" chapter. i want to be able to 
 Next session: i want to create a series of plots of observed vs predicted channel width. segregate by huc, by DEM type, by elevation .... look for trends
 
 Also plot how channel width varies by basin area; decide how to segregate.
+
+12/7/2026
+
+the current netmap draft is at D:\GitHub\fish-habitat-mapping\data\input\netmap\netmap\_kenai_focus_20261130.gdb. there will be an updated version later in this project's work. i want to create a new dataframe where all the modeled stream width values are paired with the observed stream width values that are in the netmap_prepared dataframe. in netmap_prep.qmd, help me build out the processes to acheive this under the headings "NetMap Stream Widths" and "Pairing In-situ and predicted stream width data". can modify or eliminate these headinsg if needed

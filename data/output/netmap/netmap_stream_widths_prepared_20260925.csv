@@ -1,4 +1,4 @@
-OBJECTID,survey_datetime,latitude,longitude,crs,stream_width_m,Dominant_Substrate,Sub_Dominant_Substrate
+OBJECTID,survey_datetime,latitude,longitude,crs,stream_width_obs_m,Dominant_Substrate,Sub_Dominant_Substrate
 1,2025-07-20 20:45:40,60.5202647,-150.8603271,"EPSG:4326 (WGS 1984), decimal degrees",0.1524,Fine Organic,
 2,2025-07-20 20:45:40,60.52023852,-150.860336,"EPSG:4326 (WGS 1984), decimal degrees",0.1524,Fine Organic,
 3,2025-07-20 21:32:27,60.51994331,-150.8607614,"EPSG:4326 (WGS 1984), decimal degrees",0.45720000000000005,,

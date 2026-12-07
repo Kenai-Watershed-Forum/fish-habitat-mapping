@@ -28,15 +28,23 @@ library(tidyverse)
 library(readxl)
 ```
 
-## Stream Width Survey Data
+## Channel Alignment QC
 
-### Reconciling Field Survey Observations of Stream Width
+Describe process of manually reviewing draft netmap output in ArcGIS Pro and providing feedback to terrainworks (or just refer to project manual)
 
-Field stream width measurements were collected in-situ using an ArcGIS Field Maps mobile form and exported from an ArcGIS Online layer connected to KWF's ArcGIS Pro project map. The raw field export contains GNSS location fields that are only populated when a point is captured live using the device's GPS; points that were manually repositioned on the map do not carry those values, leaving some records without coordinates.
+## Reconciling Stream Width Data
+
+NetMap contains an attribute of predicted stream width for each channel segment, which are a value that can be useful in later work predicting and assessing aquatic habitat quantity and quality. In order to ensure that predicted stream width values are realistic, we assessed them against field observations.
+
+Field stream width measurements were collected in-situ at XXX locations using an ArcGIS Field Maps mobile form and exported from an ArcGIS Online layer. We found that draft NetMap outputs consistently overestimated stream widths by 2-3x. To address this discrepancy, we examined relationships between predicted and observed stream width values in search of correction factors that will support realistic stream width estimates.
+
+### Preparing stream width site observations
+
+The raw field export from ArcGIS Online contains GNSS location fields that are only populated when a point is captured live using the device's GPS; points that were manually repositioned on the map do not carry those values, leaving some records without coordinates.
 
 To resolve this, a snapping layer was built in ArcGIS Pro desktop. Each survey point was snapped to the most recent NetMap stream line received from Terrainworks (delivered 7/27/2026), or to a manually drawn channel alignment QC line where a channel was present but not yet represented in the NetMap line work. Coordinates were then calculated for every snapped point and stored in the `latitude1`/`longitude1` fields. This snapping layer includes only the points where a channel width was estimated in the field, and is the file read in below. The steps that follow retain the columns needed for Terrainworks and prepare stream width data for delivery.
 
-### Read raw data
+#### Read raw data
 
 ```{r}
 #| label: read-data
@@ -44,16 +52,16 @@ To resolve this, a snapping layer was built in ArcGIS Pro desktop. Each survey p
 netmap_raw <- read.csv("data/input/netmap/netmap_stream_widths_snapping_20260925.csv")
 ```
 
-The file contains `r nrow(netmap_raw)` rows and `r ncol(netmap_raw)` columns. Available column names are listed below for reference.
+The file contains `r nrow(netmap_raw)` rows and `r ncol(netmap_raw)` columns.
 
 ```{r}
 #| label: show-columns
-colnames(netmap_raw)
+# colnames(netmap_raw)
 ```
 
-### Select and prepare columns
+#### Select and prepare columns
 
-Select the required columns and calculate average stream width across multiple measurements, converting all widths to meters.
+Select the required columns and calculate average stream width across multiple measurements per site, converting all widths to meters.
 
 ```{r}
 #| label: prepare-data
@@ -106,9 +114,9 @@ netmap_prepared <- netmap_raw |>
     width_2_m = parse_width_range(Stream_Width_2, width_unit),
     width_3_m = parse_width_range(Stream_Width_3, width_unit),
     # Calculate average across all three measurements
-    stream_width_m = mean(c(width_1_m, width_2_m, width_3_m), na.rm = TRUE),
+    stream_width_obs_m = mean(c(width_1_m, width_2_m, width_3_m), na.rm = TRUE),
     # Handle rows with all NAs (mean of no values returns NaN)
-    stream_width_m = if_else(is.nan(stream_width_m), NA_real_, stream_width_m),
+    stream_width_obs_m = if_else(is.nan(stream_width_obs_m), NA_real_, stream_width_obs_m),
     # latitude1/longitude1 were calculated in ArcGIS Pro using the layer's
     # geographic coordinate system (WGS 1984), not its projected display
     # coordinate system (WGS 1984 Web Mercator, EPSG:3857)
@@ -121,7 +129,7 @@ netmap_prepared <- netmap_raw |>
     latitude,
     longitude,
     crs,
-    stream_width_m,
+    stream_width_obs_m,
     Dominant_Substrate,
     Sub_Dominant_Substrate
   )
@@ -135,3 +143,10 @@ write_csv(netmap_prepared, "data/output/netmap/netmap_stream_widths_prepared_202
 #xfun::
 ```
 
+#### NetMap Stream Widths
+
+#### Pairing In-situ and predicted stream width data
+
+We generated point layer in ArcGIS Pro consisteing only of locations with insitu stream width observations.
+
+We eliminated point locations greater than XXX m, as these were generally not locations where NetMap predicted a channel.

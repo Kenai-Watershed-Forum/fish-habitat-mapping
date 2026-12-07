@@ -330,12 +330,12 @@ Reads field-collected stream width survey data (ArcGIS Field Maps mobile form ex
 
 ### Output
 
-`data/output/netmap/netmap_stream_widths_prepared_20260925.csv` — selected columns: `OBJECTID`, `survey_datetime`, `latitude`, `longitude`, `crs`, `stream_width_m`, `Dominant_Substrate`, `Sub_Dominant_Substrate`.
+`data/output/netmap/netmap_stream_widths_prepared_20260925.csv` — selected columns: `OBJECTID`, `survey_datetime`, `latitude`, `longitude`, `crs`, `stream_width_obs_m`, `Dominant_Substrate`, `Sub_Dominant_Substrate`.
 
 ### Processing logic
 
 - **Coordinates:** `latitude1`/`longitude1` (renamed `latitude`/`longitude`) are the layer's Geographic Coordinate System values (WGS 1984 / EPSG:4326), distinct from the layer's Web Mercator (EPSG:3857) display projection. A `crs` column records this as `"EPSG:4326 (WGS 1984), decimal degrees"` for downstream users.
-- **Stream width:** the raw data has up to three width measurements per site (`Stream_Width`, `Stream_Width_2`, `Stream_Width_3`), recorded as range strings (e.g. `"0-1"`) with a shared unit field (`Stream_Width_Unit`, `ft` or `m`). A helper function `parse_width_range()` takes the midpoint of each range and converts feet to meters (× 0.3048) as needed; `stream_width_m` is the mean of the (up to three) converted values per row, ignoring `NA`s.
+- **Stream width:** the raw data has up to three width measurements per site (`Stream_Width`, `Stream_Width_2`, `Stream_Width_3`), recorded as range strings (e.g. `"0-1"`) with a shared unit field (`Stream_Width_Unit`, `ft` or `m`). A helper function `parse_width_range()` takes the midpoint of each range and converts feet to meters (× 0.3048) as needed; `stream_width_obs_m` (renamed from `stream_width_m` to distinguish field-observed from predicted widths) is the mean of the (up to three) converted values per row, ignoring `NA`s.
 - **Environment:** the setup chunk begins with `rm(list = ls())` to clear the R environment on each render.
 
 ### Known limitations
