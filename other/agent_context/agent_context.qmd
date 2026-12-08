@@ -116,3 +116,13 @@ notes2
 i just adjusted and updated the source data for the stream width point layer in arcgis pro and copied it back to this repo. reassess same question(s) as in previous prompt and lets decide how to proceed from there. and help decide what to do in cases where stream width units are missing; probably just exclude them (ft vs m)
 
 maybe notes: "To address this discrepancy, we examined relationships between predicted and observed stream width values in search of correction factors that will support realistic stream width estimates."
+
+12/8/2026
+
+in netmap_prep, i want to start exploring trends in the predicted vs observed stream width. to do so, i want to know more baout the locations of each paired observed/predicted stream width set. i have placed a gdb in D:\GitHub\fish-habitat-mapping\data\input\focus\_hucs. the HUC boundaries are those of the current project area. for the stream width analysis, i exlcuded points in the granite creek HUC12 (190203020406) because we do not have LiDAR coverage there. we also do not yet have any data points within the ptarmigan creek huc.\
+\
+i want to add a new chunk prior to "Plots, Predicted vs. Observed Steam Width" that assigns the focus area (HUC10 or HUC12) to each point. also include the AreaSqKm value, title that column something like "focus_huc_area_km2"
+
+notes1
+
+i want to start investigating if it is possibel to develop a "correction factor" to the predicted stream widths based on our field observations. i ultimately want the predicted stream widths from throughout the NetMap data to be realistic. help draft and then implement a plan to investigate this question

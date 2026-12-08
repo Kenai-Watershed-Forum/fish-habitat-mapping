@@ -31,23 +31,23 @@ library(sf)
 
 ## Channel Alignment QC
 
-Describe process of manually reviewing draft netmap output in ArcGIS Pro and providing feedback to terrainworks (or just refer to project manual) \[section TK\]
+\[section TK\]. Describe process of manually reviewing draft netmap output in ArcGIS Pro and providing feedback to terrainworks (or just refer to project manual)
 
 ## Reconciling Stream Width Data
 
 NetMap contains an attribute of predicted stream width for each channel segment. In order to ensure that predicted stream width values are realistic, we assessed them against field observations.
 
-As of winter 2026, stream width measurements have been collected in-situ at 176 locations using an ArcGIS Field Maps mobile form. We followed ADF&G field protocol in which three observations of binned values (0-1, 1-2, 2-4, etc) were recorded from either visual estimates or pacing width on foot.
+As of winter 2026, stream width measurements have been collected in-situ at 176 locations using an ArcGIS Field Maps mobile form. We followed ADF&G field protocol in which three observations of binned width values (0-1, 1-2, 2-4, etc) were recorded from either visual estimates or pacing width on foot.
 
-### Preparing stream width site observations
+### Preparing in-situ stream width site observations
 
 We generated a point layer in ArcGIS Pro containing stream width field observations from within the LiDAR coverage regions of the project areas. We excluded field points that had no clear NetMap channel associated with them. We repositioned points to snap them to the appropriate NetMap channel when visually apparent. We used the Snap geoprocessing tool to snap all remaining points within 10m to the NetMap lines. We snapped any remaining points within this present R script at 5m distance tolerance.
 
-Both the NetMap layer and the stream width point layer will be updated during the project. The version of each is set in the first code chunk below. When either layer is replaced, update the version parameters, re-snap the points to the new NetMap lines in ArcGIS Pro, and re-render this chapter. Output file names carry the version tags, so earlier outputs are not overwritten.
+Both the NetMap layer and the stream width point layer will be updated as data is refined throughout this project. The version of each is set in the first code chunk below. When either layer is replaced, update the version parameters, re-snap the points to the new NetMap lines in ArcGIS Pro, and re-render this chapter. Output file names carry the version tags, so earlier outputs are not overwritten.
 
 #### Read stream width points
 
-The snapped point layer is stored in a file geodatabase. Blank text fields in the geodatabase are read as empty strings, so they are converted to `NA`. Versions, paths and the snapping tolerance are set once here.
+The point layer snapped to NetMap is stored in a file geodatabase. Blank text fields in the geodatabase are read as empty strings, so they are converted to `NA`. Versions, paths and the snapping tolerance are set once here.
 
 ```{r}
 #| label: read-data
@@ -71,9 +71,9 @@ The layer contains `r nrow(stream_width_pts)` points.
 
 #### Select and prepare columns
 
-Select the required columns and calculate average stream width across multiple measurements per site, converting all widths to meters. Field names in the geodatabase are truncated to 10 characters (`Stream_Wid`, `Stream_W_2` and `Stream_W_3` hold the three width ranges, and `Stream_W_1` holds the unit), so they are renamed here.
+Since protocol was for three stream width measurements per site, it is necessary to calculate average stream width across multiple measurements per site, and convert all widths to meters. In selecting the required columns, note that field names in the ArcGIS geodatabase truncated to 10 characters (`Stream_Wid`, `Stream_W_2` and `Stream_W_3` hold the three width ranges, and `Stream_W_1` holds the unit), so they are renamed here.
 
-Points with no recorded unit (feet or meters) cannot be converted, because the binned ranges (for example 0-1 or 1-2) are plausible in either unit. Their observed width is set to `NA` and the reason is recorded in `width_excluded_reason`. These points are retained in the table so that the exclusion is documented.
+Points with no recorded unit (feet or meters) are excluded. Their observed width is set to `NA` and the reason is recorded in `width_excluded_reason`. These points are retained in the table so that the exclusion is documented.
 
 ```{r}
 #| label: prepare-data
@@ -226,9 +226,9 @@ if (knitr::is_html_output()) {
 }
 ```
 
-### NetMap Stream Widths
+### Preparing NetMap Predicted Stream Widths
 
-The draft NetMap layer carries a predicted stream width (`WIDTH_M`) for each segment, along with attributes that may help explain differences between predicted and observed widths: drainage area, elevation, stream order, gradient, predicted mean annual discharge and predicted depth.
+The draft NetMap layer carries a predicted stream width (`WIDTH_M`) for each segment, along with other attributes that may help explain differences between predicted and observed widths: drainage area, elevation, stream order, gradient, predicted mean annual discharge and predicted depth.
 
 ```{r}
 #| label: netmap-attributes
@@ -290,3 +290,205 @@ netmap_paired |>
   pivot_longer(-n_pairs, names_to = c("variable", "statistic"), names_pattern = "(.*)_(min|median|max)$") |>
   pivot_wider(names_from = statistic, values_from = value)
 ```
+
+### Focus Area of Each Paired Observation
+
+Each point is assigned to the project focus area (HUC10 or HUC12) that contains it, along with the area of that focus area. The Granite Creek HUC12 (190203020406) has no points because it was excluded from the stream width analysis for lack of LiDAR coverage, and Ptarmigan Creek HUC12 has no points yet as of `r date`. Both remain in the boundary layer.
+
+```{r}
+#| label: assign-focus-huc
+FOCUS_HUCS_GDB <- "data/input/focus_hucs/focus_hucs_boundaries.gdb"
+FOCUS_HUCS_LAYER <- "focus_hucs_boundaries"
+
+focus_hucs <- st_read(FOCUS_HUCS_GDB, FOCUS_HUCS_LAYER, quiet = TRUE) |>
+  st_transform(st_crs(netmap_paired)) |>
+  transmute(
+    # HUC10 areas have a blank (single space) HUC12 field
+    focus_huc_code = coalesce(na_if(trimws(HUC12), ""), HUC10),
+    focus_huc_name = Name,
+    focus_huc_area_km2 = AreaSqKm
+  )
+
+netmap_paired <- netmap_paired |>
+  st_join(focus_hucs, join = st_intersects)
+
+# Every point should fall in exactly one focus area
+stopifnot(!anyDuplicated(netmap_paired$GlobalID), !anyNA(netmap_paired$focus_huc_code))
+
+netmap_paired |>
+  st_drop_geometry() |>
+  count(focus_huc_code, focus_huc_name, focus_huc_area_km2, name = "n_points")
+```
+
+### Plots, Predicted vs. Observed Steam Width
+
+```{r}
+#| label: pair-plots
+netmap_paired |>
+  filter(usable_pair) |>
+  ggplot(aes(x = stream_width_obs_m, y = WIDTH_M, color = focus_huc_name)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  geom_point() +
+  facet_wrap(~ STRM_ORDER, labeller = label_both) +
+  labs(
+    x = "Observed stream width (m)",
+    y = "Predicted stream width, NetMap (m)",
+    color = "Focus area"
+  )
+```
+
+
+### Feasibility of a Correction Factor
+
+NetMap predicts bankfull channel width, whereas the field crew measured wetted width. Wetted width is at most equal to bankfull width and is usually smaller, so some of the gap between predicted and observed widths is expected from the definitions alone and does not indicate an error in the NetMap model. This section asks whether the observations support a simple, defensible adjustment to the predicted widths, and where they cannot. Widths are compared on the log scale because they are positive and right-skewed, so that a ratio of 0.5 and a ratio of 2 are equally far from agreement.
+
+Two features of the observations limit what can be concluded. First, observed widths are the midpoints of field-recorded ranges (for example 0-1 m), so they take only a few distinct values. Second, several points fall on the same NetMap segment and share a predicted width, so the points are not independent. Model performance is therefore assessed by leaving out whole segments, and by leaving out whole focus areas, instead of leaving out single points.
+
+```{r}
+#| label: corr-data
+# Observed widths above this value are treated as possible outliers and the models are also fit without them
+OUTLIER_OBS_M <- 10
+
+width_fit <- netmap_paired |>
+  st_drop_geometry() |>
+  filter(usable_pair) |>
+  mutate(
+    log_obs = log(stream_width_obs_m),
+    log_pred = log(WIDTH_M),
+    log_area = log(AREA_SQKM),
+    log_ratio = log_obs - log_pred,
+    outlier = stream_width_obs_m > OUTLIER_OBS_M
+  )
+```
+
+#### Observed to predicted ratio
+
+The table gives the geometric mean of observed divided by predicted width, and the standard deviation of the log ratio, which measures how much the ratio varies among points. A constant correction factor is only reasonable if the ratio is similar across stream orders and focus areas, and if its spread is small.
+
+```{r}
+#| label: corr-ratio-summary
+ratio_summary <- function(data, ...) {
+  data |>
+    group_by(...) |>
+    summarise(
+      n_points = n(),
+      n_segments = n_distinct(ID),
+      geo_mean_ratio = exp(mean(log_ratio)),
+      sd_log_ratio = sd(log_ratio),
+      .groups = "drop"
+    ) |>
+    mutate(across(c(geo_mean_ratio, sd_log_ratio), \(x) round(x, 2)))
+}
+
+bind_rows(
+  ratio_summary(width_fit) |> mutate(group = "all points"),
+  ratio_summary(width_fit, STRM_ORDER) |> mutate(group = paste("stream order", STRM_ORDER)),
+  ratio_summary(width_fit, focus_huc_name) |> mutate(group = focus_huc_name)
+) |>
+  select(group, n_points, n_segments, geo_mean_ratio, sd_log_ratio)
+```
+
+```{r}
+#| label: corr-ratio-plot
+ggplot(width_fit, aes(x = AREA_SQKM, y = stream_width_obs_m / WIDTH_M, color = focus_huc_name)) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  geom_point() +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(
+    x = "Drainage area (sq km)",
+    y = "Observed / predicted width",
+    color = "Focus area"
+  )
+```
+
+#### Candidate corrections
+
+Each candidate is a model for the log of observed width. The null model ignores the NetMap prediction entirely and gives the benchmark that any useful correction must beat.
+
+| Model | Form | Meaning |
+|---|---|---|
+| `null` | `log(obs) ~ 1` | Every site has the same width, whatever NetMap predicts |
+| `A_constant` | `log(obs) = log(pred) + a` | One multiplier applied to all predictions |
+| `B_rescale` | `log(obs) ~ log(pred)` | Offset plus a change in how width scales with the prediction |
+| `C_area` | `log(obs) ~ log(area)` | Width-area relationship from the observations alone |
+| `D_area_order` | `log(obs) ~ log(area) + stream order` | `C_area` with a separate offset per stream order |
+
+Performance is the root mean squared error (RMSE) of the log width, where 0.69 corresponds to a typical error of a factor of 2. `rmse_fit` is computed on the data used to fit the model. `rmse_cv_segment` and `rmse_cv_huc` come from leaving out one NetMap segment, or one focus area, at a time and predicting the left-out points. With three focus areas, leaving one out is a demanding test, and a model that needs a level it has not seen (such as a stream order missing from the training areas) cannot be evaluated there.
+
+```{r}
+#| label: corr-models
+width_models <- list(
+  null = log_obs ~ 1,
+  A_constant = log_obs ~ 1 + offset(log_pred),
+  B_rescale = log_obs ~ log_pred,
+  C_area = log_obs ~ log_area,
+  D_area_order = log_obs ~ log_area + factor(STRM_ORDER)
+)
+
+# Leave-one-group-out prediction error on the log scale
+cv_log_error <- function(formula, data, group) {
+  groups <- data[[group]]
+  predicted <- rep(NA_real_, nrow(data))
+  for (g in unique(groups)) {
+    held_out <- groups == g
+    fit <- lm(formula, data[!held_out, ])
+    predicted[held_out] <- tryCatch(
+      suppressWarnings(predict(fit, data[held_out, ])),
+      error = \(e) NA_real_
+    )
+  }
+  data$log_obs - predicted
+}
+
+compare_models <- function(data, dataset) {
+  map_dfr(names(width_models), \(m) {
+    fit <- lm(width_models[[m]], data)
+    err_seg <- cv_log_error(width_models[[m]], data, "ID")
+    err_huc <- cv_log_error(width_models[[m]], data, "focus_huc_name")
+    tibble(
+      dataset = dataset,
+      model = m,
+      n_points = nrow(data),
+      rmse_fit = sqrt(mean(resid(fit)^2)),
+      rmse_cv_segment = sqrt(mean(err_seg^2, na.rm = TRUE)),
+      rmse_cv_huc = sqrt(mean(err_huc^2, na.rm = TRUE)),
+      n_unscored_huc = sum(is.na(err_huc))
+    )
+  })
+}
+
+model_comparison <- bind_rows(
+  compare_models(width_fit, "all points"),
+  compare_models(filter(width_fit, !outlier), "without outliers")
+) |>
+  mutate(across(starts_with("rmse"), \(x) round(x, 2)))
+
+model_comparison
+```
+
+```{r}
+#| label: corr-coefficients
+# Fitted coefficients for the two single-predictor corrections, with and without outliers
+bind_rows(
+  tibble(dataset = "all points", data = list(width_fit)),
+  tibble(dataset = "without outliers", data = list(filter(width_fit, !outlier)))
+) |>
+  crossing(model = c("B_rescale", "C_area")) |>
+  mutate(
+    fit = map2(data, model, \(d, m) lm(width_models[[m]], d)),
+    coefs = map(fit, \(f) tibble(term = names(coef(f)), estimate = coef(f), std_error = sqrt(diag(vcov(f)))))
+  ) |>
+  select(dataset, model, coefs) |>
+  unnest(coefs) |>
+  mutate(across(c(estimate, std_error), \(x) round(x, 2)))
+```
+
+
+#### Interpretation
+
+The ratio of observed to predicted width is not constant. It declines with drainage area (see the plot above), and the point-to-point spread is large (a standard deviation of the log ratio near 1 for all points). A single multiplier (`A_constant`) has a larger error than the null model that ignores the prediction, so a constant correction factor is not supported by these data. This is consistent with the difference between wetted and bankfull width, since the two are not expected to differ by a fixed proportion across channel sizes.
+
+Rescaling the prediction (`B_rescale`) or using drainage area (`C_area`) improves on the null model only modestly in leave-one-segment-out error, and the improvement is clearer when the two large observed widths are removed. Neither model is reliable when whole focus areas are left out. The fitted slopes on the log scale are well below 1, which means observed widths increase much more slowly than predicted widths, and the observations span a narrow range of widths (mostly under 2 m). Stream orders and focus areas are partly confounded in the sample, so the `D_area_order` result should not be read as an effect of stream order.
+
+These results point to a limit of the data and not only of the models. Wetted widths measured at one time cannot be used to calibrate a bankfull width prediction without knowing how the two relate, and the sampled streams do not cover the larger channels where NetMap predicts the widest values. Bankfull width observations from other sources, ideally covering a range of drainage areas that includes larger streams, would allow the predicted widths to be evaluated on the same basis.

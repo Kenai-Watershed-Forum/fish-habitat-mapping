@@ -1,6 +1,6 @@
 # Kenai-EoA Agent Context
 
-Last updated: 2026-12-07 (netmap_prep.qmd rebuilt around GDB inputs and version parameters, paired table in memory only, download-link fix; not yet re-rendered; uncommitted changes pending; earlier notes from 2026-11-13 below)
+Last updated: 2026-12-08 (netmap_prep.qmd rebuilt around GDB inputs and version parameters; focus-HUC assignment, predicted vs observed plot and correction-factor feasibility section added; not yet re-rendered; uncommitted changes pending; earlier notes below)
 
 Agent context file: `other/agent_context/agent_context.qmd` (plain text notes from the user; check for task context before starting new work).
 
@@ -417,6 +417,12 @@ Not yet done. The KWF 2025 block (`kwf-process` chunk) still reads `data/input/f
 ### Pending: netmap_prep.qmd exclusions
 
 Not done. `data/input/netmap/netmap_stream_widths_snapping_20260925.csv` has its own `OBJECTID` (1-161) and `GlobalID` values that do NOT match the live service (about 20% of widths agree on OBJECTID join; no GlobalID overlap). The service `OBJECTID` exclusion list therefore cannot be applied to the snapping CSV. Options: (a) separate exclusion list keyed to the CSV's own OBJECTIDs, or (b) rebuild the snapping layer from the service snapshot in ArcGIS Pro so IDs match (preferred by the agent).
+
+### Status update (2026-12-08)
+
+- `netmap_prep.qmd` additions (all tested in the console, chapter not re-rendered): (1) `assign-focus-huc` chunk reads `data/input/focus_hucs/focus_hucs_boundaries.gdb` (layer `focus_hucs_boundaries`, 6 polygons, NAD83 Alaska Albers; HUC10 areas Moose River 1902030216 and Lower Kenai River 1902030218, HUC12 areas Headwaters Russian River, Outlet Russian River, Ptarmigan Lake-Ptarmigan Creek, Granite Creek) and joins `focus_huc_code` (HUC12 if present, else HUC10; blank HUC12 is a single space, so it is trimmed), `focus_huc_name` and `focus_huc_area_km2` onto `netmap_paired`. All 106 points fall in exactly one area: 71 Lower Kenai River, 10 Moose River, 25 Outlet Russian River. Granite Creek (190203020406) was deliberately excluded from the width analysis (no LiDAR); no points yet in Ptarmigan Creek. (2) `pair-plots`: observed (x) vs predicted (y) width for usable pairs, 1:1 dashed line, colored by focus area, faceted by `STRM_ORDER`. (3) New section "Feasibility of a Correction Factor" (chunks `corr-data`, `corr-ratio-summary`, `corr-ratio-plot`, `corr-models`, `corr-coefficients`), at the end of the file.
+- Correction-factor analysis context: NetMap `WIDTH_M` is bankfull width; the field crew measured wetted width, so part of the gap is definitional. Observed widths are range midpoints (about 38 of 99 equal 0.5 m) and many points share a segment (99 points on 57 segments), so CV is leave-one-segment-out and leave-one-focus-area-out. Models on the log scale: null, A_constant, B_rescale (log obs ~ log pred), C_area, D_area_order; fitted with and without two outliers (observed > 10 m, `OUTLIER_OBS_M`). Findings: obs/pred ratio falls with drainage area (geometric mean 0.17, sd of log ratio about 0.94); a constant multiplier is worse than the null model; B and C improve only modestly (log RMSE about 0.81 vs 0.83 null with all points, 0.66 vs 0.71 without outliers); no model beats null when a focus area is left out; log-scale slopes about 0.3 to 0.4. Stream order and focus area are partly confounded. Scope agreed with user: assessment of feasibility only, no corrected NetMap output yet. User intends this to justify bringing in external bankfull width observations. Prose in the section is an AI draft for the user to edit.
+- Possible next steps: log-log observed vs predicted plot with fitted lines; check the two large observed widths (about 13 m Moose River order 1, 16 m Lower Kenai River order 1) in field data; find external bankfull width data.
 
 ### Status update (2026-12-07)
 
