@@ -26,127 +26,267 @@ execute:
 rm(list = ls())
 library(tidyverse)
 library(readxl)
+library(sf)
 ```
 
 ## Channel Alignment QC
 
-Describe process of manually reviewing draft netmap output in ArcGIS Pro and providing feedback to terrainworks (or just refer to project manual)
+Describe process of manually reviewing draft netmap output in ArcGIS Pro and providing feedback to terrainworks (or just refer to project manual) \[section TK\]
 
 ## Reconciling Stream Width Data
 
-NetMap contains an attribute of predicted stream width for each channel segment, which are a value that can be useful in later work predicting and assessing aquatic habitat quantity and quality. In order to ensure that predicted stream width values are realistic, we assessed them against field observations.
+NetMap contains an attribute of predicted stream width for each channel segment. In order to ensure that predicted stream width values are realistic, we assessed them against field observations.
 
-Field stream width measurements were collected in-situ at XXX locations using an ArcGIS Field Maps mobile form and exported from an ArcGIS Online layer. We found that draft NetMap outputs consistently overestimated stream widths by 2-3x. To address this discrepancy, we examined relationships between predicted and observed stream width values in search of correction factors that will support realistic stream width estimates.
+As of winter 2026, stream width measurements have been collected in-situ at 176 locations using an ArcGIS Field Maps mobile form. We followed ADF&G field protocol in which three observations of binned values (0-1, 1-2, 2-4, etc) were recorded from either visual estimates or pacing width on foot.
 
 ### Preparing stream width site observations
 
-The raw field export from ArcGIS Online contains GNSS location fields that are only populated when a point is captured live using the device's GPS; points that were manually repositioned on the map do not carry those values, leaving some records without coordinates.
+We generated a point layer in ArcGIS Pro containing stream width field observations from within the LiDAR coverage regions of the project areas. We excluded field points that had no clear NetMap channel associated with them. We repositioned points to snap them to the appropriate NetMap channel when visually apparent. We used the Snap geoprocessing tool to snap all remaining points within 10m to the NetMap lines. We snapped any remaining points within this present R script at 5m distance tolerance.
 
-To resolve this, a snapping layer was built in ArcGIS Pro desktop. Each survey point was snapped to the most recent NetMap stream line received from Terrainworks (delivered 7/27/2026), or to a manually drawn channel alignment QC line where a channel was present but not yet represented in the NetMap line work. Coordinates were then calculated for every snapped point and stored in the `latitude1`/`longitude1` fields. This snapping layer includes only the points where a channel width was estimated in the field, and is the file read in below. The steps that follow retain the columns needed for Terrainworks and prepare stream width data for delivery.
+Both the NetMap layer and the stream width point layer will be updated during the project. The version of each is set in the first code chunk below. When either layer is replaced, update the version parameters, re-snap the points to the new NetMap lines in ArcGIS Pro, and re-render this chapter. Output file names carry the version tags, so earlier outputs are not overwritten.
 
-#### Read raw data
+#### Read stream width points
+
+The snapped point layer is stored in a file geodatabase. Blank text fields in the geodatabase are read as empty strings, so they are converted to `NA`. Versions, paths and the snapping tolerance are set once here.
 
 ```{r}
 #| label: read-data
 #| output: false
-netmap_raw <- read.csv("data/input/netmap/netmap_stream_widths_snapping_20260925.csv")
+# Update these when either input layer is replaced
+NETMAP_VERSION        <- "20261130"
+STREAM_WIDTHS_VERSION <- "20261207"
+
+NETMAP_LAYER        <- paste0("netmap_kenai_focus_", NETMAP_VERSION)
+NETMAP_GDB          <- paste0("data/input/netmap/", NETMAP_LAYER, ".gdb")
+STREAM_WIDTHS_GDB   <- "data/input/arcgis_online/stream_widths_2026.gdb"
+STREAM_WIDTHS_LAYER <- "stream_widths_2026"
+SNAP_TOLERANCE_M    <- 5
+
+stream_width_pts <- st_read(STREAM_WIDTHS_GDB, layer = STREAM_WIDTHS_LAYER, quiet = TRUE) |>
+  st_zm() |>
+  mutate(across(where(is.character), \(x) na_if(trimws(x), "")))
 ```
 
-The file contains `r nrow(netmap_raw)` rows and `r ncol(netmap_raw)` columns.
-
-```{r}
-#| label: show-columns
-# colnames(netmap_raw)
-```
+The layer contains `r nrow(stream_width_pts)` points.
 
 #### Select and prepare columns
 
-Select the required columns and calculate average stream width across multiple measurements per site, converting all widths to meters.
+Select the required columns and calculate average stream width across multiple measurements per site, converting all widths to meters. Field names in the geodatabase are truncated to 10 characters (`Stream_Wid`, `Stream_W_2` and `Stream_W_3` hold the three width ranges, and `Stream_W_1` holds the unit), so they are renamed here.
+
+Points with no recorded unit (feet or meters) cannot be converted, because the binned ranges (for example 0-1 or 1-2) are plausible in either unit. Their observed width is set to `NA` and the reason is recorded in `width_excluded_reason`. These points are retained in the table so that the exclusion is documented.
 
 ```{r}
 #| label: prepare-data
 # Helper function to parse range strings and convert to meters
 parse_width_range <- function(range_str, unit) {
-  if (is.na(range_str) || is.na(unit)) {
+  unit <- tolower(unit)
+  if (is.na(range_str) || is.na(unit) || !unit %in% c("ft", "m")) {
     return(NA_real_)
   }
-  
+
   # Parse range string (e.g., "0-1" -> midpoint 0.5)
-  parts <- as.numeric(strsplit(range_str, "-")[[1]])
+  parts <- suppressWarnings(as.numeric(strsplit(range_str, "-")[[1]]))
   if (length(parts) != 2 || any(is.na(parts))) {
     return(NA_real_)
   }
-  
-  midpoint <- parts[1] + (parts[2] - parts[1]) / 2
-  
+
+  midpoint <- mean(parts)
+
   # Convert feet to meters if needed
-  if (tolower(unit) == "ft") {
+  if (unit == "ft") {
     midpoint <- midpoint * 0.3048
   }
-  
-  return(midpoint)
+
+  midpoint
 }
 
-# Prepare dataset: select columns and calculate average stream width
-netmap_prepared <- netmap_raw |>
-  select(
-    OBJECTID,
-    Survey_Time_and_Date,
-    latitude1,
-    longitude1,
-    Stream_Width,
-    Stream_Width_2,
-    Stream_Width_3,
-    Stream_Width_Unit,
-    Dominant_Substrate,
-    Sub_Dominant_Substrate
-  ) |>
+netmap_prepared <- stream_width_pts |>
   rename(
-    latitude = latitude1,
-    longitude = longitude1,
-    survey_datetime = Survey_Time_and_Date,
-    width_unit = Stream_Width_Unit
+    geometry = Shape,
+    survey_datetime = Survey_Tim,
+    width_unit = Stream_W_1,
+    Dominant_Substrate = Dominant_S,
+    Sub_Dominant_Substrate = Sub_Domina
   ) |>
-  rowwise() |>
   mutate(
     # Parse each width measurement to meters
-    width_1_m = parse_width_range(Stream_Width, width_unit),
-    width_2_m = parse_width_range(Stream_Width_2, width_unit),
-    width_3_m = parse_width_range(Stream_Width_3, width_unit),
-    # Calculate average across all three measurements
-    stream_width_obs_m = mean(c(width_1_m, width_2_m, width_3_m), na.rm = TRUE),
-    # Handle rows with all NAs (mean of no values returns NaN)
+    width_1_m = map2_dbl(Stream_Wid, width_unit, parse_width_range),
+    width_2_m = map2_dbl(Stream_W_2, width_unit, parse_width_range),
+    width_3_m = map2_dbl(Stream_W_3, width_unit, parse_width_range),
+    # Average across the (up to three) measurements
+    stream_width_obs_m = rowMeans(cbind(width_1_m, width_2_m, width_3_m), na.rm = TRUE),
+    # Rows with no usable measurement return NaN
     stream_width_obs_m = if_else(is.nan(stream_width_obs_m), NA_real_, stream_width_obs_m),
-    # latitude1/longitude1 were calculated in ArcGIS Pro using the layer's
-    # geographic coordinate system (WGS 1984), not its projected display
-    # coordinate system (WGS 1984 Web Mercator, EPSG:3857)
+    width_excluded_reason = case_when(
+      is.na(Stream_Wid) ~ "no width recorded",
+      is.na(width_unit) ~ "missing unit",
+      is.na(stream_width_obs_m) ~ "width could not be parsed"
+    ),
     crs = "EPSG:4326 (WGS 1984), decimal degrees"
   ) |>
-  ungroup() |>
+  st_transform(4326) |>
+  mutate(
+    longitude = st_coordinates(geometry)[, 1],
+    latitude = st_coordinates(geometry)[, 2]
+  ) |>
   select(
-    OBJECTID,
+    GlobalID,
     survey_datetime,
     latitude,
     longitude,
     crs,
     stream_width_obs_m,
+    width_excluded_reason,
     Dominant_Substrate,
     Sub_Dominant_Substrate
   )
 
-netmap_prepared
-write_csv(netmap_prepared, "data/output/netmap/netmap_stream_widths_prepared_20260925.csv")
+netmap_prepared |>
+  st_drop_geometry() |>
+  count(width_excluded_reason, name = "n_points")
+```
 
+#### Distance of points to NetMap channels
+
+For each point, the distance to the nearest NetMap segment is calculated in the NetMap coordinate system (NAD83 Albers, meters). Each point is also checked for segments from more than one channel (`CHAN_ID`) within the snapping tolerance, which can occur at confluences and would make the paired predicted width ambiguous.
+
+```{r}
+#| label: snap-distance
+netmap_draft <- st_read(NETMAP_GDB, layer = NETMAP_LAYER, quiet = TRUE) |>
+  st_zm()
+
+pts_nm <- st_transform(netmap_prepared, st_crs(netmap_draft))
+
+nearest_seg <- st_nearest_feature(pts_nm, netmap_draft)
+within_tol <- st_is_within_distance(pts_nm, netmap_draft, dist = SNAP_TOLERANCE_M)
+
+netmap_prepared <- netmap_prepared |>
+  mutate(
+    snap_dist_m = as.numeric(st_distance(pts_nm, netmap_draft[nearest_seg, ], by_element = TRUE)),
+    n_channels_in_tol = map_int(within_tol, \(i) n_distinct(netmap_draft$CHAN_ID[i]))
+  )
+
+netmap_prepared |>
+  st_drop_geometry() |>
+  summarise(
+    n_points = n(),
+    min_m = min(snap_dist_m),
+    median_m = median(snap_dist_m),
+    p95_m = quantile(snap_dist_m, 0.95),
+    max_m = max(snap_dist_m)
+  )
+```
+
+Points farther than the `r SNAP_TOLERANCE_M` m tolerance from a segment, or within the tolerance of more than one channel, are listed below for review in ArcGIS Pro.
+
+```{r}
+#| label: snap-flagged
+netmap_prepared |>
+  st_drop_geometry() |>
+  filter(snap_dist_m > SNAP_TOLERANCE_M | n_channels_in_tol != 1) |>
+  select(GlobalID, snap_dist_m, n_channels_in_tol)
+```
+
+#### Write observed stream widths
+
+The CSV and GeoPackage below contain the field observations only for delivery to collaborators.
+
+```{r}
+#| label: write-observed
+#| output: false
+observed_cols <- c(
+  "GlobalID", "survey_datetime", "latitude", "longitude", "crs",
+  "stream_width_obs_m", "width_excluded_reason",
+  "Dominant_Substrate", "Sub_Dominant_Substrate"
+)
+
+observed_stem <- paste0("data/output/netmap/netmap_stream_widths_prepared_", STREAM_WIDTHS_VERSION)
+
+netmap_prepared |>
+  st_drop_geometry() |>
+  select(all_of(observed_cols)) |>
+  write_csv(paste0(observed_stem, ".csv"))
+
+netmap_prepared |>
+  select(all_of(observed_cols)) |>
+  st_write(paste0(observed_stem, ".gpkg"), delete_dsn = TRUE, quiet = TRUE)
+```
+
+Download the observed stream widths (average of up to three measurements per site, in meters):
+
+```{r}
+#| label: download-observed
+#| echo: false
+if (knitr::is_html_output()) {
+  knitr::asis_output(paste(
+    xfun::embed_file(paste0(observed_stem, ".csv"), text = "Download CSV"),
+    "|",
+    xfun::embed_file(paste0(observed_stem, ".gpkg"), text = "Download GeoPackage")
+  ))
+}
+```
+
+### NetMap Stream Widths
+
+The draft NetMap layer carries a predicted stream width (`WIDTH_M`) for each segment, along with attributes that may help explain differences between predicted and observed widths: drainage area, elevation, stream order, gradient, predicted mean annual discharge and predicted depth.
+
+```{r}
+#| label: netmap-attributes
+
+# The attributes retained are listed in NETMAP_KEEP. The chunk stops with an error if a future NetMap delivery lacks any of them, so a renamed field is not silently dropped.
+NETMAP_KEEP <- c(
+  "ID", "CHAN_ID", "STRM_ORDER", "AREA_SQKM", "ELEV_M",
+  "GRADIENT", "MEANANNCMS", "DEPTH_M", "WIDTH_M"
+)
+
+missing_cols <- setdiff(NETMAP_KEEP, names(netmap_draft))
+if (length(missing_cols) > 0) {
+  stop("NetMap layer is missing expected fields: ", paste(missing_cols, collapse = ", "))
+}
+
+netmap_attrs <- netmap_draft |>
+  st_drop_geometry() |>
+  select(all_of(NETMAP_KEEP))
+```
+
+The layer `r NETMAP_LAYER` contains `r nrow(netmap_draft)` segments, with predicted widths from `r round(min(netmap_attrs$WIDTH_M), 1)` to `r round(max(netmap_attrs$WIDTH_M), 1)` m.
+
+### Pairing In-situ and predicted stream width data
+
+Each observation is paired with the NetMap segment nearest to it. A pair is marked usable (`usable_pair`) when the observed width is available, the point is within the `r SNAP_TOLERANCE_M` m snapping tolerance, and only one channel is within that tolerance. No rows are removed. The reason a pair is not usable is recorded in `pair_excluded_reason`, so analyses can filter on `usable_pair` and the exclusions remain visible.
+
+```{r}
+#| label: pair-widths
+netmap_paired <- netmap_prepared |>
+  bind_cols(netmap_attrs[nearest_seg, ]) |>
+  mutate(
+    obs_pred_ratio = stream_width_obs_m / WIDTH_M,
+    pair_excluded_reason = case_when(
+      !is.na(width_excluded_reason) ~ width_excluded_reason,
+      snap_dist_m > SNAP_TOLERANCE_M ~ "beyond snapping tolerance",
+      n_channels_in_tol > 1 ~ "multiple channels within tolerance",
+      is.na(WIDTH_M) ~ "no predicted width"
+    ),
+    usable_pair = is.na(pair_excluded_reason)
+  )
+
+netmap_paired |>
+  st_drop_geometry() |>
+  count(usable_pair, pair_excluded_reason, name = "n_points")
 ```
 
 ```{r}
-#xfun::
+#| label: pair-summary
+netmap_paired |>
+  st_drop_geometry() |>
+  filter(usable_pair) |>
+  summarise(
+    n_pairs = n(),
+    across(
+      c(stream_width_obs_m, WIDTH_M),
+      list(min = min, median = median, max = max)
+    )
+  ) |>
+  pivot_longer(-n_pairs, names_to = c("variable", "statistic"), names_pattern = "(.*)_(min|median|max)$") |>
+  pivot_wider(names_from = statistic, values_from = value)
 ```
-
-#### NetMap Stream Widths
-
-#### Pairing In-situ and predicted stream width data
-
-We generated point layer in ArcGIS Pro consisteing only of locations with insitu stream width observations.
-
-We eliminated point locations greater than XXX m, as these were generally not locations where NetMap predicted a channel.

@@ -1,6 +1,6 @@
 # Kenai-EoA Agent Context
 
-Last updated: 2026-11-13 (intake chapter rendered and filtered gpkg exists; git sync checked; .gitattributes added; next-session plans from the 11/12 user note recorded below)
+Last updated: 2026-12-07 (netmap_prep.qmd rebuilt around GDB inputs and version parameters, paired table in memory only, download-link fix; not yet re-rendered; uncommitted changes pending; earlier notes from 2026-11-13 below)
 
 Agent context file: `other/agent_context/agent_context.qmd` (plain text notes from the user; check for task context before starting new work).
 
@@ -320,21 +320,32 @@ Path: `chapters/geographic_data/netmap_prep.qmd`
 
 ### Purpose
 
-Reads field-collected stream width survey data (ArcGIS Field Maps mobile form export) and prepares a subset of columns, plus a calculated average stream width in meters, for delivery to Terrainworks. Working implementation as of 2026-09-25; narrative prose to be filled in by the user.
+Reads the field-collected stream width point layer (ArcGIS Field Maps survey, snapped to NetMap in ArcGIS Pro), prepares observed stream width in meters for delivery to Terrainworks (CSV + GeoPackage), and pairs each observation with the predicted width (`WIDTH_M`) of the nearest NetMap segment for analysis. Working implementation as of 2026-12-07; narrative prose still to be filled in by the user.
+
+**Both input layers will be updated again during the project** (a newer NetMap delivery from Terrainworks and a newer stream width point layer). The chapter is built for this: `NETMAP_VERSION` and `STREAM_WIDTHS_VERSION` parameters sit in the `read-data` chunk, the NetMap path and layer name are derived from `NETMAP_VERSION`, and output file names carry both version tags so earlier outputs are never overwritten. To refresh: (1) drop the new NetMap `.gdb` into `data/input/netmap/` and the new point layer into `data/input/arcgis_online/`, (2) re-snap the points to the new NetMap lines in ArcGIS Pro, (3) update the version parameters (and `STREAM_WIDTHS_GDB`/`STREAM_WIDTHS_LAYER` if the file names change), (4) re-render. The `netmap-attributes` chunk stops with an error if the new NetMap lacks any field in `NETMAP_KEEP`, and the `snap-flagged` table lists points beyond the snapping tolerance (5 m) or near more than one channel.
 
 ### Input
 
-`data/input/netmap/netmap_stream_widths_snapping_20260925.csv` — an ArcGIS Pro-built snapping layer, not the raw field export. Each survey point in the raw export was snapped to either the current Terrainworks NetMap line (delivered 7/27/2026) or a manually drawn channel alignment QC line, and coordinates were recalculated into `latitude1`/`longitude1` fields for every point. This layer includes only points where a channel width was estimated in the field (151 rows).
+- Points: `data/input/arcgis_online/stream_widths_2026.gdb` (layer `stream_widths_2026`, EPSG:3857, 106 points as of 2026-12-07), an ArcGIS Pro-edited copy of the field survey points snapped to the NetMap layer. Field names are truncated to 10 characters (`Stream_Wid`, `Stream_W_2`, `Stream_W_3` = the three width ranges; `Stream_W_1` = unit; `Survey_Tim`, `Dominant_S`, `Sub_Domina`); blank values are empty strings and are converted to `NA`. Rows have `GlobalID` but no usable `OBJECTID` (GlobalIDs do not match the earlier snapping CSV).
+- NetMap: `data/input/netmap/netmap_kenai_focus_20261130.gdb` (layer of the same name, 16,452 segments, NAD83 Albers). Attributes used: `ID`, `CHAN_ID`, `STRM_ORDER`, `AREA_SQKM`, `ELEV_M`, `GRADIENT`, `MEANANNCMS`, `DEPTH_M`, `WIDTH_M` (predicted width).
 
-**Why the snapping layer, not the raw export:** the raw ArcGIS Online field export's GNSS metadata fields (`esrignss_latitude`/`esrignss_longitude`) are populated only when a point is captured live via the device's GPS; points manually repositioned on the map leave those fields blank (16 of 151 raw records were affected). The point geometry itself is always present in the source feature service, so the snapping layer's recalculated `latitude1`/`longitude1` fields have zero missing coordinates. Confirmed via direct query of the ArcGIS Online feature service (`2025_KWF_Stream_Surveys/FeatureServer`, publicly queryable, no login required) that geometry exists for records missing GNSS attribute values.
+**History (superseded 2026-12-07 by the GDB point layer above; the old `netmap_stream_widths_snapping_20260925.csv`, 151 rows, is no longer read). Why a snapping layer, not the raw export:** the raw ArcGIS Online field export's GNSS metadata fields (`esrignss_latitude`/`esrignss_longitude`) are populated only when a point is captured live via the device's GPS; points manually repositioned on the map leave those fields blank (16 of 151 raw records were affected). The point geometry itself is always present in the source feature service, so the snapping layer's recalculated `latitude1`/`longitude1` fields have zero missing coordinates. Confirmed via direct query of the ArcGIS Online feature service (`2025_KWF_Stream_Surveys/FeatureServer`, publicly queryable, no login required) that geometry exists for records missing GNSS attribute values.
 
 ### Output
 
-`data/output/netmap/netmap_stream_widths_prepared_20260925.csv` — selected columns: `OBJECTID`, `survey_datetime`, `latitude`, `longitude`, `crs`, `stream_width_obs_m`, `Dominant_Substrate`, `Sub_Dominant_Substrate`.
+All in `data/output/netmap/`, tagged with version parameters:
+
+- `netmap_stream_widths_prepared_<STREAM_WIDTHS_VERSION>.csv` and `.gpkg` — observed widths only, for Terrainworks (who may use them to adjust their output; expect to re-deliver after updates). Columns: `GlobalID`, `survey_datetime`, `latitude`, `longitude`, `crs`, `stream_width_obs_m`, `width_excluded_reason`, `Dominant_Substrate`, `Sub_Dominant_Substrate`. The `OBJECTID` column of earlier deliveries is replaced by `GlobalID`.
+- The chapter's HTML output has CSV and GeoPackage download links for the observed widths (`download-observed` chunk, `xfun::embed_file()` wrapped in `knitr::asis_output(paste(...))`; do NOT use `htmltools::tagList()`, it escapes the link into plain text).
+- The paired table `netmap_paired` is in memory only (no file written; earlier `netmap_stream_widths_paired_*` files on disk are leftovers and can be deleted). It is observed plus predicted: adds `snap_dist_m`, `n_channels_in_tol`, the NetMap attributes above (`WIDTH_M` keeps its NetMap name as the predicted width), `obs_pred_ratio`, `pair_excluded_reason` and `usable_pair`. No rows are dropped; analyses should filter on `usable_pair`.
+- Older `netmap_stream_widths_prepared_20260925.csv` remains on disk from the earlier workflow.
 
 ### Processing logic
 
-- **Coordinates:** `latitude1`/`longitude1` (renamed `latitude`/`longitude`) are the layer's Geographic Coordinate System values (WGS 1984 / EPSG:4326), distinct from the layer's Web Mercator (EPSG:3857) display projection. A `crs` column records this as `"EPSG:4326 (WGS 1984), decimal degrees"` for downstream users.
+- **Coordinates:** `latitude`/`longitude` are taken from the point geometry transformed to EPSG:4326 (the layer is stored in Web Mercator, EPSG:3857). A `crs` column records `"EPSG:4326 (WGS 1984), decimal degrees"` for downstream users.
+- **Missing units:** points with a width but no unit (6 of 106 on 2026-12-07; 1 more has no width) get `stream_width_obs_m = NA` and a `width_excluded_reason`, since binned ranges like `0-1` are plausible in either feet or meters. They remain in the tables.
+- **Snapping check:** distance to the nearest NetMap segment (all within 1.25 m on 2026-12-07) and number of distinct `CHAN_ID`s within `SNAP_TOLERANCE_M` (5 m). Points are not moved in R; snapping is done in ArcGIS Pro.
+- **Pairing:** nearest segment via `st_nearest_feature()`; `usable_pair` is TRUE when the observed width exists, snap distance is within tolerance, only one channel is in range, and a predicted width exists (99 of 106 on 2026-12-07). First look: median observed/predicted ratio about 0.15, so draft NetMap widths are well above observations at these sites.
 - **Stream width:** the raw data has up to three width measurements per site (`Stream_Width`, `Stream_Width_2`, `Stream_Width_3`), recorded as range strings (e.g. `"0-1"`) with a shared unit field (`Stream_Width_Unit`, `ft` or `m`). A helper function `parse_width_range()` takes the midpoint of each range and converts feet to meters (× 0.3048) as needed; `stream_width_obs_m` (renamed from `stream_width_m` to distinguish field-observed from predicted widths) is the mean of the (up to three) converted values per row, ignoring `NA`s.
 - **Environment:** the setup chunk begins with `rm(list = ls())` to clear the R environment on each render.
 
@@ -406,6 +417,13 @@ Not yet done. The KWF 2025 block (`kwf-process` chunk) still reads `data/input/f
 ### Pending: netmap_prep.qmd exclusions
 
 Not done. `data/input/netmap/netmap_stream_widths_snapping_20260925.csv` has its own `OBJECTID` (1-161) and `GlobalID` values that do NOT match the live service (about 20% of widths agree on OBJECTID join; no GlobalID overlap). The service `OBJECTID` exclusion list therefore cannot be applied to the snapping CSV. Options: (a) separate exclusion list keyed to the CSV's own OBJECTIDs, or (b) rebuild the snapping layer from the service snapshot in ArcGIS Pro so IDs match (preferred by the agent).
+
+### Status update (2026-12-07)
+
+- `netmap_prep.qmd` now reads the GDB point layer and NetMap GDB (see its section); the stray `xfun::` chunk and the old CSV-based exclusion question are moot. It has not been rendered end to end since the rewrite; verify the download links and inline text.
+- The predicted width now exists in the data (`WIDTH_M` from NetMap, kept under that name in `netmap_paired`). For the 11/12 plotting plan, `AREA_SQKM`, `ELEV_M`, `STRM_ORDER` are available; HUC and DEM type are not, so ask where they come from. Suggested first look: observed vs predicted width colored by stream order.
+- Uncommitted: `netmap_prep.qmd`, `AGENTS.md`, the user's agent_context note, the untracked filtered KWF gpkg, several `docs/` files. Leftover files in `data/output/netmap/` (`..._paired_nm20261130_pts20261207.*`) can be deleted.
+- Still open: the `existing_fish_obs.qmd` switch to the filtered KWF snapshot and the intake chapter's undated filtered gpkg (below).
 
 ### Status update (2026-11-13)
 
